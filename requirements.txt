@@ -1,0 +1,6 @@
+﻿numpy
+pillow
+matplotlib
+kornia
+scikit-learn
+tqdm

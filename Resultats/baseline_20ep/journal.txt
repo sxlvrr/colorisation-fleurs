@@ -1,0 +1,21 @@
+Device : cuda
+Epoque 1/20 | train 0.03758 | val 0.03394 | sauvegarde
+Epoque 2/20 | train 0.03376 | val 0.03289 | sauvegarde
+Epoque 3/20 | train 0.03295 | val 0.03261 | sauvegarde
+Epoque 4/20 | train 0.03229 | val 0.03164 | sauvegarde
+Epoque 5/20 | train 0.03187 | val 0.03196
+Epoque 6/20 | train 0.03130 | val 0.03254
+Epoque 7/20 | train 0.03096 | val 0.03189
+Epoque 8/20 | train 0.03033 | val 0.03039 | sauvegarde
+Epoque 9/20 | train 0.02987 | val 0.03210
+Epoque 10/20 | train 0.02932 | val 0.03233
+Epoque 11/20 | train 0.02882 | val 0.03117
+Epoque 12/20 | train 0.02814 | val 0.02939 | sauvegarde
+Epoque 13/20 | train 0.02735 | val 0.03197
+Epoque 14/20 | train 0.02689 | val 0.02803 | sauvegarde
+Epoque 15/20 | train 0.02635 | val 0.02988
+Epoque 16/20 | train 0.02592 | val 0.02804
+Epoque 17/20 | train 0.02519 | val 0.02639 | sauvegarde
+Epoque 18/20 | train 0.02473 | val 0.02566 | sauvegarde
+Epoque 19/20 | train 0.02434 | val 0.02591
+Epoque 20/20 | train 0.02388 | val 0.02517 | sauvegarde

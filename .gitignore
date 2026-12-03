@@ -1,0 +1,5 @@
+.venv/
+.venv-gpu/
+Flowers/
+__pycache__/
+*.tgz

@@ -32,12 +32,12 @@ def main():
     for chemin in args.images:
         # 1. On ne garde que la luminosite L, a la taille d'origine (une image deja grise marche aussi)
         rgb = torch.from_numpy(np.array(Image.open(chemin).convert("RGB"))).permute(2, 0, 1) / 255.0
-        L = rgb_to_lab(rgb.to(device))[:1]                       # (1,H,W), dans [0,100]
+        L = rgb_to_lab(rgb.to(device))[:1]
 
         # 2. Le modele devine les couleurs a, b sur une version 128 x 128
         petit = F.interpolate(L[None] / 100.0, size=(TAILLE, TAILLE), mode="bilinear")
         with torch.inference_mode():
-            ab = modele(petit) * 128.0                           # (1,2,128,128)
+            ab = modele(petit) * 128.0
 
         # 3. On agrandit les couleurs a la taille d'origine : les details fins viennent de L
         ab = F.interpolate(ab, size=L.shape[1:], mode="bilinear")[0]

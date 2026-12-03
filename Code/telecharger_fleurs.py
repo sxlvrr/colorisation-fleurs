@@ -1,6 +1,6 @@
 """Telecharge le dataset Oxford 102 Flowers (8 189 photos, environ 330 Mo) dans Flowers/.
 
-    python Code/telecharger_fleurs.py
+    (pour ne pas avoir à uploader celui assez fastidieux distribué en cours).
 """
 import tarfile
 import urllib.request
@@ -27,7 +27,7 @@ def main():
 
     print("Extraction...")
     with tarfile.open(archive) as tgz:
-        tgz.extractall(DOSSIER_PROJET, filter="data")  # l'archive contient un dossier jpg/
+        tgz.extractall(DOSSIER_PROJET, filter="data")
     (DOSSIER_PROJET / "jpg").rename(DOSSIER_FLEURS)
     archive.unlink()
 

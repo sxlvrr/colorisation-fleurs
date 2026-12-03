@@ -1,4 +1,4 @@
-"""OPTIONNEL (piste classification, mise de cote pour l'instant).
+"""Exploration (README, section 10) : palette de couleurs par K-means.
 Construit la palette de couleurs (a,b) par K-means, sur les images d'entrainement seulement."""
 import matplotlib
 matplotlib.use("Agg")
@@ -20,19 +20,19 @@ def main():
     rng = np.random.default_rng(0)
     train, _, _ = decoupage()
     dataset = train.dataset
-    dataset.augmentation = False  # inutile ici : le miroir ne change pas les couleurs
+    dataset.augmentation = False  # seuls les couleurs importent ici.
 
     # 1. Echantillon de couleurs : 500 x 2000 = 1 000 000 de couples (a,b)
     echantillon = []
     for index in rng.choice(train.indices, N_IMAGES, replace=False):
-        _, y = dataset[index]                          # (2,H,W), normalise
-        ab = (y * 128).reshape(2, -1).T.numpy()        # (H*W, 2), vraies unites
+        _, y = dataset[index]
+        ab = (y * 128).reshape(2, -1).T.numpy()
         echantillon.append(ab[rng.choice(len(ab), N_PIXELS, replace=False)])
     echantillon = np.concatenate(echantillon)
 
     # 2. K-means : chaque centroide devient une couleur de la palette
     kmeans = KMeans(n_clusters=K, random_state=0).fit(echantillon)
-    centres = kmeans.cluster_centers_.astype(np.float32)   # (K, 2)
+    centres = kmeans.cluster_centers_.astype(np.float32)
 
     # 3. Frequence de chaque couleur : utile pour equilibrer la perte plus tard
     frequences = np.bincount(kmeans.labels_, minlength=K) / len(echantillon)
@@ -47,11 +47,9 @@ def main():
     print(f"Couleur la plus frequente : {frequences[ordre[0]]:.1%} | la plus rare : {frequences[ordre[-1]]:.2%}")
     print(f"Les 10 plus frequentes couvrent {frequences[ordre[:10]].sum():.0%} des pixels")
 
-    # Affichage : chaque couleur placee dans le plan (a,b), taille = frequence
-    # Les K couleurs vues comme une image de 1 x K pixels, luminosite fixee a 65 pour l'affichage
     L = torch.full((1, 1, K), 0.65)
-    ab = torch.from_numpy(centres).T[:, None, :] / 128.0     # (2,1,K)
-    couleurs = lab_vers_rgb(L, ab)[0]                         # (K,3)
+    ab = torch.from_numpy(centres).T[:, None, :] / 128.0
+    couleurs = lab_vers_rgb(L, ab)[0]
     figure, (gauche, droite) = plt.subplots(1, 2, figsize=(13, 6))
     gauche.scatter(centres[:, 0], centres[:, 1], s=4000 * frequences + 20, c=couleurs, edgecolors="k")
     gauche.axhline(0, color="gray", lw=0.5)

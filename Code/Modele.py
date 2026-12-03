@@ -36,10 +36,8 @@ class BlocDescendant(nn.Module):
 class BlocMontant(nn.Module):
     def __init__(self, c_entree, c_sortie):
         super().__init__()
-        # Double H et W, et passe de c_entree a c_sortie canaux
         self.monte = nn.ConvTranspose2d(c_entree, c_sortie, kernel_size=2, stride=2)
         self.conv = nn.Sequential(
-            # 2 * c_sortie : les canaux montes + ceux du skip, mis cote a cote
             nn.Conv2d(2 * c_sortie, c_sortie, kernel_size=3, padding=1, bias=False),
             nn.BatchNorm2d(c_sortie),
             nn.ReLU(inplace=True),
@@ -50,7 +48,7 @@ class BlocMontant(nn.Module):
 
     def forward(self, x, skip):
         x = self.monte(x)
-        x = torch.cat([skip, x], dim=1)  # dim 1 = canaux dans (B,C,H,W)
+        x = torch.cat([skip, x], dim=1)
         return self.conv(x)
 
 
@@ -60,16 +58,16 @@ class UNet(nn.Module):
     def __init__(self, base=32):
         super().__init__()
         # Descente : la resolution diminue, le nombre de canaux augmente
-        self.bas1 = BlocDescendant(1, base)             # 128 -> 64
-        self.bas2 = BlocDescendant(base, 2 * base)      # 64 -> 32
-        self.bas3 = BlocDescendant(2 * base, 4 * base)  # 32 -> 16
-        # Goulet : on ne garde que les convolutions, le pooling est ignore
+        self.bas1 = BlocDescendant(1, base)
+        self.bas2 = BlocDescendant(base, 2 * base)
+        self.bas3 = BlocDescendant(2 * base, 4 * base)
+        # Goulet : on ne garde que les convolutions, le pooling est ignor
         self.goulet = BlocDescendant(4 * base, 8 * base).conv
         # Remontee : chaque bloc recoit le skip du bloc "miroir"
         self.haut3 = BlocMontant(8 * base, 4 * base)
         self.haut2 = BlocMontant(4 * base, 2 * base)
         self.haut1 = BlocMontant(2 * base, base)
-        # Pas de BatchNorm ni de ReLU ici : a et b peuvent etre negatifs
+
         self.sortie = nn.Conv2d(base, 2, kernel_size=1)
 
     def forward(self, x):

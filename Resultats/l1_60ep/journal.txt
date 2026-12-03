@@ -1,0 +1,61 @@
+Calcul sur : cuda
+Epoque 1/60 | train 0.14060 | val 0.13226 | sauvegarde
+Epoque 2/60 | train 0.13166 | val 0.13120 | sauvegarde
+Epoque 3/60 | train 0.12931 | val 0.13110 | sauvegarde
+Epoque 4/60 | train 0.12786 | val 0.12954 | sauvegarde
+Epoque 5/60 | train 0.12669 | val 0.12553 | sauvegarde
+Epoque 6/60 | train 0.12549 | val 0.13119
+Epoque 7/60 | train 0.12475 | val 0.12580
+Epoque 8/60 | train 0.12375 | val 0.12382 | sauvegarde
+Epoque 9/60 | train 0.12243 | val 0.12492
+Epoque 10/60 | train 0.12151 | val 0.12456
+Epoque 11/60 | train 0.12085 | val 0.12633
+Epoque 12/60 | train 0.11941 | val 0.11900 | sauvegarde
+Epoque 13/60 | train 0.11822 | val 0.11912
+Epoque 14/60 | train 0.11661 | val 0.12395
+Epoque 15/60 | train 0.11560 | val 0.11648 | sauvegarde
+Epoque 16/60 | train 0.11430 | val 0.12128
+Epoque 17/60 | train 0.11305 | val 0.12027
+Epoque 18/60 | train 0.11205 | val 0.11537 | sauvegarde
+Epoque 19/60 | train 0.11075 | val 0.11762
+Epoque 20/60 | train 0.10996 | val 0.11835
+Epoque 21/60 | train 0.10844 | val 0.11461 | sauvegarde
+Epoque 22/60 | train 0.10711 | val 0.11231 | sauvegarde
+Epoque 23/60 | train 0.10643 | val 0.11499
+Epoque 24/60 | train 0.10514 | val 0.11466
+Epoque 25/60 | train 0.10421 | val 0.11122 | sauvegarde
+Epoque 26/60 | train 0.10287 | val 0.10689 | sauvegarde
+Epoque 27/60 | train 0.10195 | val 0.10612 | sauvegarde
+Epoque 28/60 | train 0.10087 | val 0.10514 | sauvegarde
+Epoque 29/60 | train 0.09969 | val 0.10679
+Epoque 30/60 | train 0.09909 | val 0.10567
+Epoque 31/60 | train 0.09787 | val 0.10823
+Epoque 32/60 | train 0.09681 | val 0.10577
+Epoque 33/60 | train 0.09629 | val 0.10398 | sauvegarde
+Epoque 34/60 | train 0.09487 | val 0.10578
+Epoque 35/60 | train 0.09421 | val 0.10451
+Epoque 36/60 | train 0.09346 | val 0.10965
+Epoque 37/60 | train 0.09209 | val 0.10940
+Epoque 38/60 | train 0.09115 | val 0.10503
+Epoque 39/60 | train 0.09058 | val 0.10178 | sauvegarde
+Epoque 40/60 | train 0.08939 | val 0.10250
+Epoque 41/60 | train 0.08885 | val 0.10485
+Epoque 42/60 | train 0.08780 | val 0.10132 | sauvegarde
+Epoque 43/60 | train 0.08719 | val 0.10545
+Epoque 44/60 | train 0.08654 | val 0.10235
+Epoque 45/60 | train 0.08591 | val 0.10204
+Epoque 46/60 | train 0.08485 | val 0.10096 | sauvegarde
+Epoque 47/60 | train 0.08422 | val 0.10227
+Epoque 48/60 | train 0.08314 | val 0.10185
+Epoque 49/60 | train 0.08276 | val 0.10173
+Epoque 50/60 | train 0.08185 | val 0.10404
+Epoque 51/60 | train 0.08126 | val 0.10516
+Epoque 52/60 | train 0.08777 | val 0.10336
+Epoque 53/60 | train 0.08167 | val 0.10393
+Epoque 54/60 | train 0.07971 | val 0.10076 | sauvegarde
+Epoque 55/60 | train 0.07919 | val 0.10084
+Epoque 56/60 | train 0.07864 | val 0.10065 | sauvegarde
+Epoque 57/60 | train 0.07788 | val 0.10105
+Epoque 58/60 | train 0.07750 | val 0.09975 | sauvegarde
+Epoque 59/60 | train 0.07694 | val 0.09904 | sauvegarde
+Epoque 60/60 | train 0.07648 | val 0.10304

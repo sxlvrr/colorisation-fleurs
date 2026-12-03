@@ -31,8 +31,8 @@ class FlowersDataset(Dataset):
         if self.augmentation and torch.rand(1).item() < 0.5:
             image = ImageOps.mirror(image)
 
-        rgb = torch.from_numpy(np.array(image)).permute(2, 0, 1) / 255.0  # (3,H,W) dans [0,1]
-        lab = rgb_to_lab(rgb)                                               # (3,H,W)
+        rgb = torch.from_numpy(np.array(image)).permute(2, 0, 1) / 255.0 
+        lab = rgb_to_lab(rgb)
         X = lab[:1] / 100.0   # L : [0,100]       -> [0,1]
         y = lab[1:] / 128.0   # a,b : [-128,127]  -> [-1,1]
         return X, y
@@ -40,8 +40,8 @@ class FlowersDataset(Dataset):
 
 def lab_vers_rgb(X, y):
     """Operation inverse : tenseurs normalises -> image RGB (H,W,3) dans [0,1]."""
-    rgb = lab_to_rgb(torch.cat([X * 100.0, y * 128.0]))   # (3,H,W)
-    return rgb.permute(1, 2, 0).detach().cpu().numpy()    # (H,W,3) pour matplotlib
+    rgb = lab_to_rgb(torch.cat([X * 100.0, y * 128.0]))
+    return rgb.permute(1, 2, 0).detach().cpu().numpy()
 
 
 def decoupage(taille=128):

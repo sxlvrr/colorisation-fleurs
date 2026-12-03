@@ -2,7 +2,7 @@ import argparse
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")  # on enregistre les figures sans ouvrir de fenetre
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import torch
 import torch.nn as nn
@@ -21,11 +21,11 @@ def une_epoque(modele, loader, critere, device, optimiseur=None):
     with torch.set_grad_enabled(entrainement):
         for X, y in tqdm(loader, leave=False):
             X, y = X.to(device), y.to(device)
-            loss = critere(modele(X), y)          # 1. propagation avant + erreur
+            loss = critere(modele(X), y)
             if entrainement:
-                optimiseur.zero_grad()            # 2. remise a zero des gradients
-                loss.backward()                   # 3. retropropagation
-                optimiseur.step()                 # 4. mise a jour des poids
+                optimiseur.zero_grad()
+                loss.backward()
+                optimiseur.step()
             somme += loss.item() * len(X)
             nombre += len(X)
     return somme / nombre
@@ -38,12 +38,14 @@ def main():
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--limite", type=int, help="nombre d'images, pour un essai rapide")
     parser.add_argument("--sortie", type=Path, default=DOSSIER_RESULTATS / "essai")
+    parser.add_argument("--perte", choices=["mse", "l1"], default="mse")
+    parser.add_argument("--graine", type=int, default=0, help="change l'initialisation et l'ordre des lots")
     args = parser.parse_args()
 
-    torch.manual_seed(0)
+    torch.manual_seed(args.graine)
     device = choisir_device()
 
-    train, val, _ = decoupage()  # le test n'est jamais touche ici
+    train, val, _ = decoupage()
     if args.limite:
         train = Subset(train, range(min(args.limite, len(train))))
         val = Subset(val, range(min(args.limite, len(val))))
@@ -52,7 +54,8 @@ def main():
     val_loader = DataLoader(val, batch_size=args.batch, num_workers=2, persistent_workers=True)
 
     modele = UNet().to(device)
-    critere = nn.MSELoss()
+    # MSE : moyenne des carres des ecarts | L1 : moyenne des ecarts (valeur absolue), moins de melange
+    critere = nn.L1Loss() if args.perte == "l1" else nn.MSELoss()
     optimiseur = torch.optim.AdamW(modele.parameters(), lr=args.lr, weight_decay=1e-2)
 
     args.sortie.mkdir(parents=True, exist_ok=True)
@@ -77,7 +80,7 @@ def main():
         plt.plot(range(1, epoque + 1), historique_train, label="train")
         plt.plot(range(1, epoque + 1), historique_val, label="validation")
         plt.xlabel("Epoque")
-        plt.ylabel("MSE")
+        plt.ylabel(args.perte.upper())
         plt.legend()
         plt.savefig(args.sortie / "courbes.png")
         plt.close()

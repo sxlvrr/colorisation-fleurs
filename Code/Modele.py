@@ -1,6 +1,19 @@
 import torch
 import torch.nn as nn
 
+
+def choisir_device():
+    """La meilleure puce disponible : GPU NVIDIA ou AMD ("cuda"), GPU Apple ("mps"), sinon processeur."""
+    if torch.cuda.is_available():
+        device = torch.device("cuda")
+    elif torch.backends.mps.is_available():
+        device = torch.device("mps")
+    else:
+        device = torch.device("cpu")
+    print("Calcul sur :", device)
+    return device
+
+
 class BlocDescendant(nn.Module):
     def __init__(self, c_entree, c_sortie):
         super().__init__()

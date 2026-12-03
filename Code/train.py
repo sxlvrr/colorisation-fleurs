@@ -10,7 +10,7 @@ from torch.utils.data import DataLoader, Subset
 from tqdm import tqdm
 
 from Dataset import DOSSIER_RESULTATS, decoupage
-from Modele import UNet
+from Modele import UNet, choisir_device
 
 
 def une_epoque(modele, loader, critere, device, optimiseur=None):
@@ -41,8 +41,7 @@ def main():
     args = parser.parse_args()
 
     torch.manual_seed(0)
-    assert torch.cuda.is_available(), "GPU introuvable : activer .venv-gpu (voir README)"
-    device = torch.device("cuda")
+    device = choisir_device()
 
     train, val, _ = decoupage()  # le test n'est jamais touche ici
     if args.limite:

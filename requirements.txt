@@ -1,6 +1,7 @@
-﻿numpy
+﻿torch>=2.1
+kornia>=0.7
+numpy
 pillow
 matplotlib
-kornia
 scikit-learn
 tqdm

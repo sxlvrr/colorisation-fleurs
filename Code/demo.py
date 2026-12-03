@@ -7,7 +7,7 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 from Dataset import DOSSIER_RESULTATS, decoupage, lab_vers_rgb
-from Modele import UNet
+from Modele import UNet, choisir_device
 
 
 def main():
@@ -15,8 +15,7 @@ def main():
     parser.add_argument("--poids", type=Path, default=DOSSIER_RESULTATS / "baseline_60ep" / "unet.pth")
     args = parser.parse_args()
 
-    assert torch.cuda.is_available(), "GPU introuvable : activer .venv-gpu (voir README)"
-    device = torch.device("cuda")
+    device = choisir_device()
     modele = UNet().to(device)
     modele.load_state_dict(torch.load(args.poids, map_location=device))
     modele.eval()

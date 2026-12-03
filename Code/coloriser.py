@@ -13,7 +13,7 @@ from kornia.color import lab_to_rgb, rgb_to_lab
 from PIL import Image
 
 from Dataset import DOSSIER_RESULTATS
-from Modele import UNet
+from Modele import UNet, choisir_device
 
 TAILLE = 128  # taille des images vues pendant l'entrainement
 
@@ -24,8 +24,7 @@ def main():
     parser.add_argument("--poids", type=Path, default=DOSSIER_RESULTATS / "baseline_60ep" / "unet.pth")
     args = parser.parse_args()
 
-    assert torch.cuda.is_available(), "GPU introuvable : activer .venv-gpu (voir README)"
-    device = torch.device("cuda")
+    device = choisir_device()
     modele = UNet().to(device)
     modele.load_state_dict(torch.load(args.poids, map_location=device))
     modele.eval()

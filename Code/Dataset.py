@@ -11,11 +11,16 @@ DOSSIER_PROJET = Path(__file__).resolve().parent.parent
 DOSSIER_FLEURS = DOSSIER_PROJET / "Flowers"
 DOSSIER_RESULTATS = DOSSIER_PROJET / "Resultats"
 
+# Plus petit recadrage possible, en part du petit cote de l'image
+ZOOM_MIN = {"douce": 0.8, "forte": 0.6}
+
 
 class FlowersDataset(Dataset):
     """Renvoie X = canal L (1,H,W) et y = canaux a,b (2,H,W), normalises."""
 
-    def __init__(self, dossier=DOSSIER_FLEURS, taille=128, augmentation=False):
+    def __init__(self, dossier=DOSSIER_FLEURS, taille=128, augmentation=None):
+        """augmentation : None (validation, test), "miroir", "douce" (miroir + petit zoom et decalage)
+        ou "forte" (miroir + grand zoom, decalage et bruit)."""
         self.fichiers = sorted(Path(dossier).glob("*.jpg"))
         self.taille = taille
         self.augmentation = augmentation
@@ -25,17 +30,33 @@ class FlowersDataset(Dataset):
 
     def __getitem__(self, index):
         image = Image.open(self.fichiers[index]).convert("RGB")
-        # Recadrage au centre puis redimensionnement, sans deformer la fleur
-        image = ImageOps.fit(image, (self.taille, self.taille))
-        # Le miroir est applique avant la separation : X et y restent alignes
+        # Les transformations sont faites sur l'image RGB, avant la separation : X et y restent alignes
+        if self.augmentation in ZOOM_MIN:
+            # Zoom et decalage aleatoires : un carre de 60 (ou 80) a 100 % du petit cote, place au hasard
+            zoom_min = ZOOM_MIN[self.augmentation]
+            cote = int(min(image.size) * (zoom_min + (1 - zoom_min) * torch.rand(1).item()))
+            gauche = torch.randint(image.width - cote + 1, (1,)).item()
+            haut = torch.randint(image.height - cote + 1, (1,)).item()
+            image = image.crop((gauche, haut, gauche + cote, haut + cote))
+            image = image.resize((self.taille, self.taille), Image.BICUBIC)
+        else:
+            # Recadrage au centre puis redimensionnement, sans deformer la fleur
+            image = ImageOps.fit(image, (self.taille, self.taille))
         if self.augmentation and torch.rand(1).item() < 0.5:
             image = ImageOps.mirror(image)
 
-        rgb = torch.from_numpy(np.array(image)).permute(2, 0, 1) / 255.0 
-        lab = rgb_to_lab(rgb)
-        X = lab[:1] / 100.0   # L : [0,100]       -> [0,1]
-        y = lab[1:] / 128.0   # a,b : [-128,127]  -> [-1,1]
+        X, y = image_vers_tenseurs(image)
+        if self.augmentation == "forte":
+            # Leger bruit sur l'entree seulement : la reponse attendue (a,b) ne change pas
+            X = (X + 0.02 * torch.randn_like(X)).clamp(0, 1)
         return X, y
+
+
+def image_vers_tenseurs(image):
+    """Image PIL RGB -> X = L (1,H,W) dans [0,1] et y = a,b (2,H,W) dans [-1,1]."""
+    rgb = torch.from_numpy(np.array(image)).permute(2, 0, 1) / 255.0
+    lab = rgb_to_lab(rgb)
+    return lab[:1] / 100.0, lab[1:] / 128.0   # L : [0,100] -> [0,1] | a,b : [-128,127] -> [-1,1]
 
 
 def lab_vers_rgb(X, y):
@@ -44,9 +65,10 @@ def lab_vers_rgb(X, y):
     return rgb.permute(1, 2, 0).detach().cpu().numpy()
 
 
-def decoupage(taille=128):
-    """80 % entrainement, 10 % validation, 10 % test, toujours les memes."""
-    complet_train = FlowersDataset(taille=taille, augmentation=True)
+def decoupage(taille=128, augmentation="miroir"):
+    """80 % entrainement, 10 % validation, 10 % test, toujours les memes.
+    L'augmentation ne concerne que l'entrainement."""
+    complet_train = FlowersDataset(taille=taille, augmentation=augmentation)
     complet_eval = FlowersDataset(taille=taille)
     idx_train, idx_reste = train_test_split(range(len(complet_eval)), test_size=0.2, random_state=0)
     idx_val, idx_test = train_test_split(idx_reste, test_size=0.5, random_state=0)
@@ -70,6 +92,11 @@ if __name__ == "__main__":
     assert X.shape == (8, 1, 128, 128) and y.shape == (8, 2, 128, 128)
     assert 0 <= X.min() and X.max() <= 1 and y.abs().max() <= 1
 
+    # Avec l'augmentation (entrainement), memes tailles et memes plages de valeurs
+    X_aug, y_aug = train[0]
+    assert X_aug.shape == (1, 128, 128) and y_aug.shape == (2, 128, 128)
+    assert 0 <= X_aug.min() and X_aug.max() <= 1 and y_aug.abs().max() <= 1
+
     # L'aller-retour RGB -> Lab -> RGB doit redonner l'image de depart
     dataset = val.dataset
     originale = ImageOps.fit(Image.open(dataset.fichiers[val.indices[0]]).convert("RGB"), (128, 128))
@@ -88,6 +115,4 @@ if __name__ == "__main__":
     for axe in axes:
         axe.axis("off")
     plt.tight_layout()
-    DOSSIER_RESULTATS.mkdir(exist_ok=True)
-    plt.savefig(DOSSIER_RESULTATS / "verification_dataset.png")
     plt.show()

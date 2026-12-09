@@ -2,6 +2,7 @@
 
     python Code/coloriser.py ma_photo.jpg
 Cree ma_photo_colorisee.png a cote de l'image, a sa taille d'origine.
+Sans ligne de commande : python Code/application.py
 """
 import argparse
 from pathlib import Path
@@ -9,42 +10,55 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn.functional as F
-from kornia.color import lab_to_rgb, rgb_to_lab
-from PIL import Image
+from PIL import Image, ImageOps
 
-from Dataset import DOSSIER_RESULTATS
-from Modele import UNet, choisir_device
+from Dataset import DOSSIER_RESULTATS, image_vers_tenseurs, lab_vers_rgb
+from Modele import charger_modele, choisir_device
 
 TAILLE = 128  # taille des images vues pendant l'entrainement
+POIDS_PAR_DEFAUT = DOSSIER_RESULTATS / "baseline_60ep" / "unet.pth"
+
+
+def ouvrir(chemin):
+    """Ouvre une image, tournee comme elle s'affiche (les photos de telephone indiquent leur sens a part)."""
+    return ImageOps.exif_transpose(Image.open(chemin)).convert("RGB")
+
+
+def coloriser(image, modele, device):
+    """Image PIL RGB de taille quelconque -> (entree en gris, image colorisee), tableaux (H,W,3) dans [0,1]."""
+    # 1. Le modele travaille sur une petite version : petit cote a 128 comme a l'entrainement,
+    #    sans deformer l'image, et des cotes multiples de 8 pour les 3 reductions du U-Net
+    largeur, hauteur = image.size
+    echelle = TAILLE / min(largeur, hauteur)
+    petite = image.resize((max(8, round(largeur * echelle / 8) * 8),
+                           max(8, round(hauteur * echelle / 8) * 8)), Image.BICUBIC)
+    with torch.inference_mode():
+        X_petit, _ = image_vers_tenseurs(petite)  # seul L est garde : une image deja grise marche aussi
+        ab = modele(X_petit[None].to(device)).cpu()
+
+        # 2. Les couleurs sont agrandies a la taille d'origine : les details fins viennent du vrai L
+        X, _ = image_vers_tenseurs(image)
+        ab = F.interpolate(ab, size=X.shape[1:], mode="bilinear")[0]
+        return lab_vers_rgb(X, torch.zeros_like(ab)), lab_vers_rgb(X, ab)
+
+
+def vers_image(tableau):
+    """Tableau (H,W,3) dans [0,1] -> image PIL."""
+    return Image.fromarray((tableau * 255).round().astype(np.uint8))
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("images", type=Path, nargs="+", help="une ou plusieurs images")
-    parser.add_argument("--poids", type=Path, default=DOSSIER_RESULTATS / "baseline_60ep" / "unet.pth")
+    parser.add_argument("--poids", type=Path, default=POIDS_PAR_DEFAUT)
     args = parser.parse_args()
 
     device = choisir_device()
-    modele = UNet().to(device)
-    modele.load_state_dict(torch.load(args.poids, map_location=device))
-    modele.eval()
-
+    modele = charger_modele(args.poids, device)
     for chemin in args.images:
-        # 1. On ne garde que la luminosite L, a la taille d'origine (une image deja grise marche aussi)
-        rgb = torch.from_numpy(np.array(Image.open(chemin).convert("RGB"))).permute(2, 0, 1) / 255.0
-        L = rgb_to_lab(rgb.to(device))[:1]
-
-        # 2. Le modele devine les couleurs a, b sur une version 128 x 128
-        petit = F.interpolate(L[None] / 100.0, size=(TAILLE, TAILLE), mode="bilinear")
-        with torch.inference_mode():
-            ab = modele(petit) * 128.0
-
-        # 3. On agrandit les couleurs a la taille d'origine : les details fins viennent de L
-        ab = F.interpolate(ab, size=L.shape[1:], mode="bilinear")[0]
-        couleur = lab_to_rgb(torch.cat([L, ab])).permute(1, 2, 0).cpu().numpy()
-
+        _, couleur = coloriser(ouvrir(chemin), modele, device)
         sortie = chemin.with_name(chemin.stem + "_colorisee.png")
-        Image.fromarray((couleur * 255).round().astype(np.uint8)).save(sortie)
+        vers_image(couleur).save(sortie)
         print("Enregistree :", sortie)
 
 

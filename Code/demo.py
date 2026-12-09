@@ -1,7 +1,11 @@
-"""Mesure un ou plusieurs modeles sur le jeu de test, et les compare en images.
+"""Mesure un ou plusieurs modeles, et les compare en images.
 
     python Code/demo.py
     python Code/demo.py --poids Resultats/baseline_60ep/unet.pth Resultats/l1_60ep/unet.pth
+    python Code/demo.py --jeu test    # score final, une fois le modele choisi
+
+Les mesures se font sur la validation par defaut : c'est elle qui sert a choisir entre les
+modeles. Le test reste de cote jusqu'au choix final.
 """
 import argparse
 from pathlib import Path
@@ -11,35 +15,32 @@ import torch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
+from coloriser import POIDS_PAR_DEFAUT
 from Dataset import DOSSIER_RESULTATS, decoupage, lab_vers_rgb
-from Modele import UNet, choisir_device
-
-
-def charger(chemin, device):
-    modele = UNet().to(device)
-    modele.load_state_dict(torch.load(chemin, map_location=device))
-    return modele.eval()
+from Modele import charger_modele, choisir_device
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--poids", type=Path, nargs="+",
-                        default=[DOSSIER_RESULTATS / "baseline_60ep" / "unet.pth"])
+    parser.add_argument("--poids", type=Path, nargs="+", default=[POIDS_PAR_DEFAUT])
+    parser.add_argument("--jeu", choices=["validation", "test"], default="validation")
     args = parser.parse_args()
 
     device = choisir_device()
-    # Chaque modele est nommé d'apres son dossier, par exemple "baseline_60ep"
-    modeles = {chemin.parent.name: charger(chemin, device) for chemin in args.poids}
-    _, _, test = decoupage()
+    # Chaque modele est nomme d'apres son dossier, par exemple "baseline_60ep"
+    modeles = {chemin.parent.name: charger_modele(chemin, device) for chemin in args.poids}
+    _, val, test = decoupage()
+    jeu = val if args.jeu == "validation" else test
 
-    # Metriques sur tout le test
+    # Metriques sur tout le jeu choisi
+    print(f"Mesures sur le jeu de {args.jeu} ({len(jeu)} images)")
     delta = {nom: 0.0 for nom in modeles}
     chroma = {nom: 0.0 for nom in modeles}
     chroma_reelle = 0.0
     with torch.inference_mode():
-        for X, y in tqdm(DataLoader(test, batch_size=32)):
+        for X, y in tqdm(DataLoader(jeu, batch_size=32)):
             y = y * 128
-            n = len(X) / len(test)
+            n = len(X) / len(jeu)
             chroma_reelle += y.norm(dim=1).mean().item() * n
             for nom, modele in modeles.items():
                 prediction = modele(X.to(device)).cpu() * 128
@@ -52,7 +53,7 @@ def main():
         print(f"{nom:15} | Delta ab {delta[nom]:6.2f} | chroma {chroma[nom]:6.2f}")
     print(f"{'vraies images':15} | Delta ab   0.00 | chroma {chroma_reelle:6.2f}")
 
-    # Toujours les 6 memes images de test, pour comparer les experiences
+    # Toujours les 6 memes images de test, comme le conseille le sujet, pour illustrer les experiences
     titres = ["Entree", *modeles, "Originale"]
     figure, axes = plt.subplots(6, len(titres), figsize=(2.7 * len(titres), 16))
     for ligne in range(6):

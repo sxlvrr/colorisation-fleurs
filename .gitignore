@@ -3,3 +3,5 @@
 Flowers/
 __pycache__/
 *.tgz
+# Document de l'enseignant : garde en local, pas publie
+sujet_experts.pdf

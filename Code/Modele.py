@@ -61,7 +61,7 @@ class UNet(nn.Module):
         self.bas1 = BlocDescendant(1, base)
         self.bas2 = BlocDescendant(base, 2 * base)
         self.bas3 = BlocDescendant(2 * base, 4 * base)
-        # Goulet : on ne garde que les convolutions, le pooling est ignor
+        # Goulet : on ne garde que les convolutions, le pooling est ignore
         self.goulet = BlocDescendant(4 * base, 8 * base).conv
         # Remontee : chaque bloc recoit le skip du bloc "miroir"
         self.haut3 = BlocMontant(8 * base, 4 * base)
@@ -79,6 +79,14 @@ class UNet(nn.Module):
         x = self.haut2(x, skip2)
         x = self.haut1(x, skip1)
         return torch.tanh(self.sortie(x))  # dans [-1,1], comme y
+
+
+def charger_modele(chemin, device):
+    """Recree le U-Net, charge ses poids et le passe en mode evaluation."""
+    modele = UNet().to(device)
+    # weights_only : le fichier ne peut contenir que des poids, pas du code a executer
+    modele.load_state_dict(torch.load(chemin, map_location=device, weights_only=True))
+    return modele.eval()
 
 
 if __name__ == "__main__":

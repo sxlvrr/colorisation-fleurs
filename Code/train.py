@@ -39,13 +39,15 @@ def main():
     parser.add_argument("--limite", type=int, help="nombre d'images, pour un essai rapide")
     parser.add_argument("--sortie", type=Path, default=DOSSIER_RESULTATS / "essai")
     parser.add_argument("--perte", choices=["mse", "l1"], default="mse")
+    parser.add_argument("--augmentation", choices=["miroir", "douce", "forte"], default="miroir",
+                        help="contre le surapprentissage : miroir seul, + petit zoom et decalage, + grand zoom et bruit")
     parser.add_argument("--graine", type=int, default=0, help="change l'initialisation et l'ordre des lots")
     args = parser.parse_args()
 
     torch.manual_seed(args.graine)
     device = choisir_device()
 
-    train, val, _ = decoupage()
+    train, val, _ = decoupage(augmentation=args.augmentation)
     if args.limite:
         train = Subset(train, range(min(args.limite, len(train))))
         val = Subset(val, range(min(args.limite, len(val))))

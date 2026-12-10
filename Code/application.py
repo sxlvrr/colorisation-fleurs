@@ -1,10 +1,3 @@
-"""Application graphique : choisir une image, la voir colorisee, l'enregistrer.
-
-    python Code/application.py
-
-Tkinter est fourni avec Python (Windows, macOS, Linux) : aucune installation en plus,
-sauf sous certaines distributions Linux (voir le README).
-"""
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
@@ -15,7 +8,7 @@ from coloriser import POIDS_PAR_DEFAUT, coloriser, ouvrir, vers_image
 from Dataset import DOSSIER_RESULTATS
 from Modele import charger_modele, choisir_device
 
-APERCU = 360  # taille maximale d'affichage de chaque image, en pixels
+APERCU = 360  # Taille maximale d'affichage de chaque image
 TYPES_IMAGES = [("Images", "*.jpg *.jpeg *.png *.bmp *.gif *.tif *.tiff *.webp"), ("Tous les fichiers", "*.*")]
 
 
@@ -25,8 +18,7 @@ class Application(tk.Tk):
         self.title("Colorisation de fleurs")
         self.resizable(False, False)
         self.device = choisir_device()
-        # Chaque modele entraine est un dossier de Resultats/ contenant unet.pth
-        self.poids = {chemin.parent.name: chemin for chemin in sorted(DOSSIER_RESULTATS.glob("*/unet.pth"))}
+        self.poids = {chemin.parent.name: chemin for chemin in sorted(DOSSIER_RESULTATS.glob("*/unet.pth"))} # Modeles
         self.modele = None
         self.chemin = None
         self.resultat = None
@@ -96,7 +88,7 @@ class Application(tk.Tk):
         try:
             originale = ouvrir(self.chemin)
             gris, couleur = coloriser(originale, self.modele, self.device)
-        except Exception as erreur:  # fichier qui n'est pas une image, image abimee...
+        except Exception as erreur:
             messagebox.showerror("Image illisible", f"{self.chemin}\n\n{erreur}")
             self.statut.config(text="Choisissez une autre image.")
             return
@@ -113,10 +105,9 @@ class Application(tk.Tk):
     def afficher(self, panneau, image):
         apercu = image.copy()
         apercu.thumbnail((APERCU, APERCU))
-        # Centree sur un fond fixe, pour que la fenetre garde la meme taille
         fond = Image.new("RGB", (APERCU, APERCU), "#e8e8e8")
         fond.paste(apercu, ((APERCU - apercu.width) // 2, (APERCU - apercu.height) // 2))
-        panneau.photo = ImageTk.PhotoImage(fond)  # garder une reference, sinon Tkinter efface l'image
+        panneau.photo = ImageTk.PhotoImage(fond)
         panneau.config(image=panneau.photo)
 
     def enregistrer(self):

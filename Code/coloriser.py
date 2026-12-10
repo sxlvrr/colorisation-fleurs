@@ -16,7 +16,7 @@ from Dataset import DOSSIER_RESULTATS, image_vers_tenseurs, lab_vers_rgb
 from Modele import charger_modele, choisir_device
 
 TAILLE = 128  # taille des images vues pendant l'entrainement
-POIDS_PAR_DEFAUT = DOSSIER_RESULTATS / "baseline_60ep" / "unet.pth"
+POIDS_PAR_DEFAUT = DOSSIER_RESULTATS / "l1_douce_60ep" / "unet.pth"  # modele final (README, section 12)
 
 
 def ouvrir(chemin):

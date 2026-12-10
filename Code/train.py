@@ -38,8 +38,8 @@ def main():
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--limite", type=int, help="nombre d'images, pour un essai rapide")
     parser.add_argument("--sortie", type=Path, default=DOSSIER_RESULTATS / "essai")
-    parser.add_argument("--perte", choices=["mse", "l1"], default="mse")
-    parser.add_argument("--augmentation", choices=["miroir", "douce", "forte"], default="miroir",
+    parser.add_argument("--perte", choices=["mse", "l1"], default="l1")
+    parser.add_argument("--augmentation", choices=["miroir", "douce", "forte"], default="douce",
                         help="contre le surapprentissage : miroir seul, + petit zoom et decalage, + grand zoom et bruit")
     parser.add_argument("--graine", type=int, default=0, help="change l'initialisation et l'ordre des lots")
     args = parser.parse_args()
